@@ -1,0 +1,325 @@
+{
+  "info": {
+    "name": "SI-HUKI API v1",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost" },
+    { "key": "token", "value": "" },
+    { "key": "role", "value": "" },
+    { "key": "adminEmail", "value": "admin@example.com" },
+    { "key": "adminPassword", "value": "admin12345" },
+    { "key": "providerEmail", "value": "provider1@example.com" },
+    { "key": "providerPassword", "value": "secret123" },
+    { "key": "consultationId", "value": "" },
+    { "key": "providerId", "value": "" },
+    { "key": "legalCaseId", "value": "" },
+    { "key": "categoryId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Admin",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const needLogin = !pm.collectionVariables.get('token') || pm.collectionVariables.get('role') !== 'admin';",
+              "if (needLogin) {",
+              "  const email = pm.collectionVariables.get('adminEmail') || 'admin@example.com';",
+              "  const password = pm.collectionVariables.get('adminPassword') || 'admin12345';",
+              "  pm.sendRequest({",
+              "    url: pm.collectionVariables.get('baseUrl') + '/api/v1/auth/login',",
+              "    method: 'POST',",
+              "    header: { 'Content-Type': 'application/json' },",
+              "    body: { mode: 'raw', raw: JSON.stringify({ email, password }) }",
+              "  }, (err, res) => {",
+              "    if (!err) {",
+              "      const json = res.json();",
+              "      if (json && json.token) { pm.collectionVariables.set('token', json.token); pm.collectionVariables.set('role', 'admin'); }",
+              "    }",
+              "  });",
+              "}"
+            ]
+          }
+        }
+      ],
+      "item": [
+        { "name": "Dashboard Stats", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/admin/dashboard/stats", "host": ["{{baseUrl}}"], "path": ["api","v1","admin","dashboard","stats"] } } },
+        { "name": "Articles - List", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/admin/content/articles", "host": ["{{baseUrl}}"], "path": ["api","v1","admin","content","articles"] } } },
+        { "name": "Articles - Create", "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/admin/content/articles", "host": ["{{baseUrl}}"], "path": ["api","v1","admin","content","articles"] }, "body": { "mode": "raw", "raw": "{\n  \"title\": \"Artikel Admin\",\n  \"content\": \"Konten...\",\n  \"type\": \"article\"\n}" } } },
+        { "name": "Templates - List", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/admin/content/templates", "host": ["{{baseUrl}}"], "path": ["api","v1","admin","content","templates"] } } },
+        { "name": "Providers - Pending", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/admin/providers/pending", "host": ["{{baseUrl}}"], "path": ["api","v1","admin","providers","pending"] } } },
+        { "name": "Users - Disable", "request": { "method": "PATCH", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/admin/users/1/disable", "host": ["{{baseUrl}}"], "path": ["api","v1","admin","users","1","disable"] } } },
+        { "name": "Forum - Delete Thread", "request": { "method": "DELETE", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/admin/forum/threads/1", "host": ["{{baseUrl}}"], "path": ["api","v1","admin","forum","threads","1"] } } },
+        { "name": "Legal Cases - Dashboard", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/admin/legal-cases/dashboard", "host": ["{{baseUrl}}"], "path": ["api","v1","admin","legal-cases","dashboard"] } } },
+        { "name": "Legal Cases - List", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/admin/legal-cases?status=submitted", "host": ["{{baseUrl}}"], "path": ["api","v1","admin","legal-cases"], "query": [{"key":"status","value":"submitted"}] } } },
+        { "name": "Legal Cases - Show", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/admin/legal-cases/{{legalCaseId}}", "host": ["{{baseUrl}}"], "path": ["api","v1","admin","legal-cases","{{legalCaseId}}"] } } },
+        { "name": "Legal Cases - Escalate", "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/admin/legal-cases/{{legalCaseId}}/escalate", "host": ["{{baseUrl}}"], "path": ["api","v1","admin","legal-cases","{{legalCaseId}}","escalate"] }, "body": { "mode": "raw", "raw": "{\n  \"service_fee\": 500000,\n  \"admin_notes\": \"Kasus memerlukan penanganan khusus\"\n}" } } },
+        { "name": "Legal Cases - Assign", "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/admin/legal-cases/{{legalCaseId}}/assign", "host": ["{{baseUrl}}"], "path": ["api","v1","admin","legal-cases","{{legalCaseId}}","assign"] }, "body": { "mode": "raw", "raw": "{\n  \"provider_id\": {{providerId}},\n  \"admin_notes\": \"Ditugaskan ke advokat spesialis perdata\"\n}" } } },
+        { "name": "Legal Cases - Reject", "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/admin/legal-cases/{{legalCaseId}}/reject", "host": ["{{baseUrl}}"], "path": ["api","v1","admin","legal-cases","{{legalCaseId}}","reject"] }, "body": { "mode": "raw", "raw": "{\n  \"admin_notes\": \"Kasus tidak memenuhi syarat\"\n}" } } },
+        { "name": "Legal Cases - Available Providers", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/admin/legal-cases/providers/available", "host": ["{{baseUrl}}"], "path": ["api","v1","admin","legal-cases","providers","available"] } } }
+      ]
+    },
+    {
+      "name": "Mitra",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const needLogin = !pm.collectionVariables.get('token') || pm.collectionVariables.get('role') !== 'provider';",
+              "if (needLogin) {",
+              "  const email = pm.collectionVariables.get('providerEmail') || 'provider1@example.com';",
+              "  const password = pm.collectionVariables.get('providerPassword') || 'secret123';",
+              "  pm.sendRequest({",
+              "    url: pm.collectionVariables.get('baseUrl') + '/api/v1/auth/login',",
+              "    method: 'POST',",
+              "    header: { 'Content-Type': 'application/json' },",
+              "    body: { mode: 'raw', raw: JSON.stringify({ email, password }) }",
+              "  }, (err, res) => {",
+              "    if (!err) {",
+              "      const json = res.json();",
+              "      if (json && json.token) { pm.collectionVariables.set('token', json.token); pm.collectionVariables.set('role', 'provider'); }",
+              "    }",
+              "  });",
+              "}"
+            ]
+          }
+        }
+      ],
+      "item": [
+        { "name": "Profile", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/mitra/profile", "host": ["{{baseUrl}}"], "path": ["api","v1","mitra","profile"] } } },
+        { "name": "Update Profile", "request": { "method": "PATCH", "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/mitra/profile", "host": ["{{baseUrl}}"], "path": ["api","v1","mitra","profile"] }, "body": { "mode": "raw", "raw": "{\n  \"full_name\": \"Advokat Satu\"\n}" } } },
+        { "name": "Go Online", "request": { "method": "POST", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/mitra/availability/online", "host": ["{{baseUrl}}"], "path": ["api","v1","mitra","availability","online"] } } },
+        { "name": "Schedule - List", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/mitra/schedule", "host": ["{{baseUrl}}"], "path": ["api","v1","mitra","schedule"] } } },
+        { "name": "Consultations - New", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/mitra/consultations/new", "host": ["{{baseUrl}}"], "path": ["api","v1","mitra","consultations","new"] } } },
+        { "name": "Finance - Summary", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/mitra/finance/summary", "host": ["{{baseUrl}}"], "path": ["api","v1","mitra","finance","summary"] } } },
+        { "name": "Legal Cases - Dashboard", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/mitra/cases/dashboard", "host": ["{{baseUrl}}"], "path": ["api","v1","mitra","cases","dashboard"] } } },
+        { "name": "Legal Cases - List", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/mitra/cases?status=assigned", "host": ["{{baseUrl}}"], "path": ["api","v1","mitra","cases"], "query": [{"key":"status","value":"assigned"}] } } },
+        { "name": "Legal Cases - Show", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/mitra/cases/{{legalCaseId}}", "host": ["{{baseUrl}}"], "path": ["api","v1","mitra","cases","{{legalCaseId}}"] } } },
+        { "name": "Legal Cases - Update Progress", "request": { "method": "PATCH", "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/mitra/cases/{{legalCaseId}}/progress", "host": ["{{baseUrl}}"], "path": ["api","v1","mitra","cases","{{legalCaseId}}","progress"] }, "body": { "mode": "raw", "raw": "{\n  \"progress\": 75,\n  \"status\": \"in_progress\",\n  \"notes\": \"Dokumen telah disiapkan, menunggu persetujuan klien\"\n}" } } }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","v1","auth","register"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Budi Santoso\",\n  \"email\": \"budi@example.com\",\n  \"password\": \"secret123\",\n  \"password_confirmation\": \"secret123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login (email/password)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","v1","auth","login"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"budi@example.com\",\n  \"password\": \"secret123\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let json = pm.response.json();",
+                  "if (json.token) { pm.collectionVariables.set('token', json.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+            "url": { "raw": "{{baseUrl}}/api/v1/auth/me", "host": ["{{baseUrl}}"], "path": ["api","v1","auth","me"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consultation",
+      "item": [
+        {
+          "name": "List Categories",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/v1/categories", "host": ["{{baseUrl}}"], "path": ["api","v1","categories"] } }
+        },
+        {
+          "name": "List Providers",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/v1/providers?q=izin", "host": ["{{baseUrl}}"], "path": ["api","v1","providers"], "query": [{"key":"q","value":"izin"}] } }
+        },
+        {
+          "name": "Create Consultation",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" } ],
+            "url": { "raw": "{{baseUrl}}/api/v1/consultations", "host": ["{{baseUrl}}"], "path": ["api","v1","consultations"] },
+            "body": { "mode": "raw", "raw": "{\n  \"provider_id\": {{providerId}}\n}" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let json = pm.response.json();",
+                  "if (json.id) { pm.collectionVariables.set('consultationId', json.id); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Payment",
+      "item": [
+        {
+          "name": "Payment Methods",
+          "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/payment/methods", "host": ["{{baseUrl}}"], "path": ["api","v1","payment","methods"] } }
+        },
+        {
+          "name": "Create Transaction (Consultation)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" } ],
+            "url": { "raw": "{{baseUrl}}/api/v1/payment/transactions", "host": ["{{baseUrl}}"], "path": ["api","v1","payment","transactions"] },
+            "body": { "mode": "raw", "raw": "{\n  \"consultation_id\": {{consultationId}},\n  \"payment_method\": \"bank_bca\"\n}" }
+          }
+        },
+        {
+          "name": "Create Transaction (Legal Case)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" } ],
+            "url": { "raw": "{{baseUrl}}/api/v1/payment/transactions", "host": ["{{baseUrl}}"], "path": ["api","v1","payment","transactions"] },
+            "body": { "mode": "raw", "raw": "{\n  \"legal_case_id\": {{legalCaseId}},\n  \"payment_method\": \"bank_bca\"\n}" }
+          }
+        },
+        {
+          "name": "Webhook (simulate)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "url": { "raw": "{{baseUrl}}/api/v1/payment/webhook", "host": ["{{baseUrl}}"], "path": ["api","v1","payment","webhook"] },
+            "body": { "mode": "raw", "raw": "{\n  \"order_id\": \"ORDER-123\",\n  \"status_code\": \"200\",\n  \"gross_amount\": \"35000.00\",\n  \"signature_key\": \"<computed_sha512>\",\n  \"transaction_status\": \"settlement\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chat",
+      "item": [
+        {
+          "name": "List Messages",
+          "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/consultations/{{consultationId}}/messages", "host": ["{{baseUrl}}"], "path": ["api","v1","consultations","{{consultationId}}","messages"] } }
+        },
+        {
+          "name": "Send Message",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" } ],
+            "url": { "raw": "{{baseUrl}}/api/v1/consultations/{{consultationId}}/messages", "host": ["{{baseUrl}}"], "path": ["api","v1","consultations","{{consultationId}}","messages"] },
+            "body": { "mode": "raw", "raw": "{\n  \"content\": \"Halo, saya butuh bantuan.\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Forum",
+      "item": [
+        { "name": "Hot Topics", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/forum/hot", "host": ["{{baseUrl}}"], "path": ["api","v1","forum","hot"] } } },
+        { "name": "List Threads", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/forum?q=izin", "host": ["{{baseUrl}}"], "path": ["api","v1","forum"], "query": [{"key":"q","value":"izin"}] } } },
+        { "name": "Create Thread", "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/forum", "host": ["{{baseUrl}}"], "path": ["api","v1","forum"] }, "body": { "mode": "raw", "raw": "{\n  \"title\": \"Cara daftar merek\",\n  \"body\": \"Langkah-langkah...\"\n}" } } }
+      ]
+    },
+    {
+      "name": "Content",
+      "item": [
+        { "name": "Articles", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/articles?type=article", "host": ["{{baseUrl}}"], "path": ["api","v1","articles"], "query": [{"key":"type","value":"article"}] } } },
+        { "name": "Articles - Trending", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/articles?trending=true", "host": ["{{baseUrl}}"], "path": ["api","v1","articles"], "query": [{"key":"trending","value":"true"}] } } },
+        { "name": "Templates", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/templates", "host": ["{{baseUrl}}"], "path": ["api","v1","templates"] } } }
+      ]
+    },
+    {
+      "name": "Legal Cases",
+      "item": [
+        { "name": "Case Categories", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/cases/categories", "host": ["{{baseUrl}}"], "path": ["api","v1","cases","categories"] } } },
+        { "name": "My Cases", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/cases", "host": ["{{baseUrl}}"], "path": ["api","v1","cases"] } } },
+        { "name": "Create Case", "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/cases", "host": ["{{baseUrl}}"], "path": ["api","v1","cases"] }, "body": { "mode": "raw", "raw": "{\n  \"title\": \"Sengketa Kontrak Kerja\",\n  \"description\": \"Saya mengalami sengketa dengan perusahaan terkait kontrak kerja yang tidak sesuai dengan kesepakatan awal.\",\n  \"category_id\": {{categoryId}},\n  \"priority\": \"high\",\n  \"contact_method\": \"whatsapp\",\n  \"contact_info\": \"+6281234567890\"\n}" }, "event": [{ "listen": "test", "script": { "exec": ["let json = pm.response.json();", "if (json.data && json.data.id) { pm.collectionVariables.set('legalCaseId', json.data.id); }"], "type": "text/javascript" } }] } },
+        { "name": "Case Detail", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/cases/{{legalCaseId}}", "host": ["{{baseUrl}}"], "path": ["api","v1","cases","{{legalCaseId}}"] } } },
+        { "name": "Search Case", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/cases/search?case_number=ABC123", "host": ["{{baseUrl}}"], "path": ["api","v1","cases","search"], "query": [{"key":"case_number","value":"ABC123"}] } } }
+      ]
+    },
+    {
+      "name": "Profile & Dashboard",
+      "item": [
+        { "name": "Profile", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/profile", "host": ["{{baseUrl}}"], "path": ["api","v1","profile"] } } },
+        { "name": "Update Profile", "request": { "method": "PATCH", "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/profile", "host": ["{{baseUrl}}"], "path": ["api","v1","profile"] }, "body": { "mode": "raw", "raw": "{\n  \"name\": \"Nama Baru\",\n  \"email\": \"email@baru.com\"\n}" } } },
+        { "name": "Profile Stats", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/profile/stats", "host": ["{{baseUrl}}"], "path": ["api","v1","profile","stats"] } } },
+        { "name": "Downloaded Templates", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/profile/downloaded-templates", "host": ["{{baseUrl}}"], "path": ["api","v1","profile","downloaded-templates"] } } },
+        { "name": "Dashboard", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/dashboard", "host": ["{{baseUrl}}"], "path": ["api","v1","dashboard"] } } }
+      ]
+    },
+    {
+      "name": "Consultation History",
+      "item": [
+        { "name": "My Consultations", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/consultations", "host": ["{{baseUrl}}"], "path": ["api","v1","consultations"] } } },
+        { "name": "Active Consultations", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/consultations/active", "host": ["{{baseUrl}}"], "path": ["api","v1","consultations","active"] } } }
+      ]
+    },
+    {
+      "name": "Legal Cases Extended",
+      "item": [
+        { "name": "My Cases", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/cases", "host": ["{{baseUrl}}"], "path": ["api","v1","cases"] } } },
+        { "name": "Create Case", "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/cases", "host": ["{{baseUrl}}"], "path": ["api","v1","cases"] }, "body": { "mode": "raw", "raw": "{\n  \"title\": \"Sengketa Kontrak Kerja\"\n}" } } },
+        { "name": "Case Detail", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/cases/1", "host": ["{{baseUrl}}"], "path": ["api","v1","cases","1"] } } },
+        { "name": "Search Case", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/cases/search?case_number=CASE-20240918123456-1", "host": ["{{baseUrl}}"], "path": ["api","v1","cases","search"], "query": [{"key":"case_number","value":"CASE-20240918123456-1"}] } } }
+      ]
+    },
+    {
+      "name": "Content Extended",
+      "item": [
+        { "name": "Articles", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/articles?type=article", "host": ["{{baseUrl}}"], "path": ["api","v1","articles"], "query": [{"key":"type","value":"article"}] } } },
+        { "name": "Search Articles", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/articles/search?q=HAKI", "host": ["{{baseUrl}}"], "path": ["api","v1","articles","search"], "query": [{"key":"q","value":"HAKI"}] } } },
+        { "name": "Save Article", "request": { "method": "POST", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/articles/1/save", "host": ["{{baseUrl}}"], "path": ["api","v1","articles","1","save"] } } },
+        { "name": "Templates", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/templates", "host": ["{{baseUrl}}"], "path": ["api","v1","templates"] } } }
+      ]
+    },
+    {
+      "name": "Forum Extended",
+      "item": [
+        { "name": "Hot Topics", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/forum/hot", "host": ["{{baseUrl}}"], "path": ["api","v1","forum","hot"] } } },
+        { "name": "List Threads", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/forum?q=izin", "host": ["{{baseUrl}}"], "path": ["api","v1","forum"], "query": [{"key":"q","value":"izin"}] } } },
+        { "name": "Search Threads", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/forum/search?q=merek", "host": ["{{baseUrl}}"], "path": ["api","v1","forum","search"], "query": [{"key":"q","value":"merek"}] } } },
+        { "name": "Create Thread", "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{baseUrl}}/api/v1/forum", "host": ["{{baseUrl}}"], "path": ["api","v1","forum"] }, "body": { "mode": "raw", "raw": "{\n  \"title\": \"Cara daftar merek\",\n  \"body\": \"Langkah-langkah...\"\n}" } } }
+      ]
+    }
+  ]
+}
+
+
